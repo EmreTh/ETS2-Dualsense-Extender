@@ -54,12 +54,19 @@ Switch between **Normal (Layer 1)**, **Hold L1 (Layer 2)**, **Hold R1 (Shifter)*
 2. **Disable Steam Input:** In Steam, right-click *Euro Truck Simulator 2* -> **Properties -> Controller -> Disable Steam Input** so ETS2 uses DirectInput cleanly and does not conflict with DualSense adaptive triggers.
 3. **Run First-Time Setup (`ETS2 Setup` Tab) — Required Before Launching the Game:**
    - Make sure **ETS2 is closed**.
-   - Launch `ETS2_DualSense_Extender.exe` and open the **`ETS2 Setup`** tab.
+   - Launch `ETS2_DualSense_Extender.exe` *(if Windows SmartScreen appears, click **More info → Run anyway**)* and open the **`ETS2 Setup`** tab.
    - Verify your ETS2 install path and click **Install Telemetry Plugin (`scs-telemetry.dll`)**.
    - Select your ETS2 profile and click **Apply DualSense Preset** *(or **Apply Preset to ALL Profiles**)*.
    - Your original files are permanently backed up as `config.cfg.orig_bak` / `controls.sii.orig_bak`, and a rolling snapshot is saved to `.prev_bak`. You can revert anytime with one click.
 4. **Drive:** Launch ETS2 (keep `ETS2_DualSense_Extender.exe` open or minimized to tray), press **`L1 + O`** to fire up the engine, and drive!
 
+### First-Run SmartScreen Notice
+> [!TIP]
+> **Windows SmartScreen ("Windows protected your PC"):**  
+> Because this is a free, open-source project without a paid commercial code-signing certificate, Windows SmartScreen may display an *"Unknown publisher"* popup the first time you launch `ETS2_DualSense_Extender.exe`.  
+> This is normal for unsigned open-source Windows apps — click **More info** → **Run anyway** to launch it. If you want to verify the file first, check the [live VirusTotal scan and SHA-256 checksums](#security-transparency--virustotal-v201) below.
+
+### In-Game DirectInput Button Labels
 > [!NOTE]
 > **Why do ETS2's Options show "Button 1 / Button 2"?**  
 > ETS2's DirectInput driver has no built-in PlayStation DualSense icon mapping when Steam Input is disabled. This is normal and does **not** affect any feature — simply use the **visual DualSense diagram in the app's Shortcuts tab** to view every normal, `L1`, `R1`, and menu binding clearly.
