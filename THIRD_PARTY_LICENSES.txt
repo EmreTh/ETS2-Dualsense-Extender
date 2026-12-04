@@ -1,0 +1,21 @@
+Third-Party Licenses & Notices
+==============================
+
+This project incorporates the following third-party open-source libraries,
+each governed by its respective MIT License:
+
+1. DualSense-Windows
+   Copyright (c) 2020 Ludwig Füchsl
+   License: MIT (see external/DualSense-Windows/LICENSE)
+
+2. Dear ImGui
+   Copyright (c) 2014-2026 Omar Cornut
+   License: MIT (see external/imgui/LICENSE.txt)
+
+3. JSON for Modern C++ (nlohmann/json)
+   Copyright (c) 2013-2025 Niels Lohmann
+   License: MIT (see external/nlohmann/json.hpp)
+
+4. scs-sdk-plugin (SCS Telemetry Shared Memory Plugin)
+   Copyright (c) 2014 Hans / RenCloud Contributors
+   License: MIT (see external/scs-sdk-plugin/LICENSE)

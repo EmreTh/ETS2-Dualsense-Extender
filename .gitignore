@@ -1,0 +1,23 @@
+/build/
+/Release/
+/release_stage/
+/release_out/
+/settings.json
+/ETS2_DualSense_Extender.exe
+/ds5w_x64.dll
+/scs-telemetry.dll
+/ets2_dualsense_log.txt
+/ets2_dualsense_log.txt.prev
+*.user
+*.suo
+.vs/
+.vscode/
+*.log
+*.log.prev
+
+# Unused third-party demo/example binaries & build scripts (not compiled into the app)
+external/imgui/examples/
+external/imgui/.github/
+external/scs_release_bin/release_v_1_12_1/Demo/
+external/scs_release_bin/release_v_1_12_1/Win32/
+external/scs-sdk-plugin/BuildDocs.cmd

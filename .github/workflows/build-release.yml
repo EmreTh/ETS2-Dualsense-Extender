@@ -1,0 +1,115 @@
+name: Build & Package Windows Release (MSVC)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-win64-msvc:
+    name: Build Win64 Release (MSVC)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Microsoft Visual Studio (MSVC x64)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Ensure Ninja is on PATH
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ninja -ErrorAction SilentlyContinue)) {
+            $vsNinja = Get-ChildItem "C:\Program Files\Microsoft Visual Studio" -Recurse -Filter ninja.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+            if ($vsNinja) {
+              $vsNinja.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+            } else {
+              choco install ninja -y
+            }
+          }
+          cmake --version
+          ninja --version
+          (Get-Command cl.exe).Source
+
+      - name: Configure CMake (Release / MSVC)
+        shell: pwsh
+        run: |
+          cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build ETS2 DualSense Extender & Tests
+        shell: pwsh
+        run: |
+          cmake --build build --config Release
+
+      - name: Run Automated Unit Tests (273+ checks)
+        shell: pwsh
+        run: |
+          .\build\bin\ETS2_DualSense_Tests.exe
+
+      - name: Package Portable Release ZIP & SHA-256 Checksums
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { 'v2.0.0' }
+          $stage = "release_stage\ETS2_DualSense_Extender"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+
+          Copy-Item "ETS2_DualSense_Extender.exe" "$stage\"
+          Copy-Item "ds5w_x64.dll" "$stage\"
+          Copy-Item "scs-telemetry.dll" "$stage\"
+          Copy-Item "README.md" "$stage\"
+          if (Test-Path "LICENSE") { Copy-Item "LICENSE" "$stage\" }
+          if (Test-Path "THIRD_PARTY_LICENSES.txt") { Copy-Item "THIRD_PARTY_LICENSES.txt" "$stage\" }
+
+          New-Item -ItemType Directory -Force -Path "release_out" | Out-Null
+          $zipName = "ETS2_DualSense_Extender_${tag}_Win64.zip"
+          $zipPath = "release_out\$zipName"
+          Compress-Archive -Path "$stage\*" -DestinationPath $zipPath -Force
+
+          $hashFiles = @(
+            "ETS2_DualSense_Extender.exe",
+            "ds5w_x64.dll",
+            "scs-telemetry.dll",
+            $zipPath
+          )
+          $lines = @()
+          foreach ($f in $hashFiles) {
+            $h = (Get-FileHash $f -Algorithm SHA256).Hash
+            $leaf = Split-Path $f -Leaf
+            $lines += "$h  $leaf"
+          }
+          $lines | Out-File -FilePath "release_out\SHA256SUMS.txt" -Encoding ascii
+
+          "## MSVC Win64 Build Summary ($tag)" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "| File | Size | SHA-256 |" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          "| :--- | ---: | :--- |" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          foreach ($f in $hashFiles) {
+            $item = Get-Item $f
+            $h = (Get-FileHash $f -Algorithm SHA256).Hash
+            $kb = "{0:N1} KB" -f ($item.Length / 1KB)
+            "| ``$($item.Name)`` | $kb | ``$h`` |" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append
+          }
+
+      - name: Upload Build Artifact (for VirusTotal & testing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ETS2_DualSense_Extender_Win64_MSVC
+          path: |
+            release_out/*.zip
+            release_out/SHA256SUMS.txt
+          retention-days: 30
+
+      - name: Publish GitHub Release (on v* tag)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release_out/*.zip
+            release_out/SHA256SUMS.txt
+          generate_release_notes: true
